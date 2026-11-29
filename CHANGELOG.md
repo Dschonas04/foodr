@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Bedienung wie Nexora: Seitenleiste einklappen (Strg+\) und in der Breite ziehen, Kontomenü unten mit Grundton (wie System, grauweiß, reinweiß, dunkel) und Akzentfarbe.
 - Rezepte haben eine feste Gruppe (Suppen, Eintöpfe, Nudeln, Aufläufe ...) und eine Küche (Deutsch, Italienisch, Indien ...). Rezeptlisten sind danach gegliedert und filterbar, die Küchenansicht startet mit Gruppenkacheln; der Chat sucht auch nach Gruppe und Küche.
 - Neue Rezepte im Kochbuchstil: sachliche Beschreibung, Schritte im Infinitiv, keine Werbesprache; ohne Quellenvermerk und ohne freie Etiketten.
 - Die Oberfläche nennt das Modell nicht mehr beim Namen.

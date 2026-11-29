@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f6">
 <title>Foodr</title>
+<script src="darstellung.js"></script>
 <style>
 :root {
   --grund: #f7f7f6; --flaeche: #ffffff; --flaeche2: #e7e7e4; --tinte: #37352f; --leise: #86847f;
@@ -16,12 +17,13 @@
   --r1: 6px; --r2: 6px; --r3: 10px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --grund: #1f1f1e; --flaeche: #2a2a28; --flaeche2: #333330; --tinte: #e6e5e2; --leise: #9a9892;
-    --linie: #3a3a37; --gruen: #4a9ae8; --gruen-hell: rgba(35, 131, 226, .18); --warn: #f28b82; --leiste: #191918;
-    --eiweiss: #7ea6da; --fett: #e8b84a; --kh: #b79ad6; --ballast: #8fbf7a; color-scheme: dark;
-  }
+/* Grundton und Akzent wie in Nexora, gesetzt von darstellung.js */
+:root { --gruen: var(--akzent-lesbar, #1b6ec2); --gruen-hell: color-mix(in srgb, var(--akzent, #1b6ec2) 12%, var(--flaeche)); }
+:root[data-grundton="weiss"] { --grund: #ffffff; --leiste: #fbfbfa; --linie: #ededec; --flaeche2: #efefee; --leise: #9b9a97; }
+:root[data-grundton="dunkel"] {
+  --grund: #1f1f1e; --flaeche: #2a2a28; --flaeche2: #333330; --tinte: #e6e5e2; --leise: #9a9892;
+  --linie: #3a3a37; --gruen-hell: color-mix(in srgb, var(--akzent, #1b6ec2) 18%, var(--flaeche)); --warn: #f28b82; --leiste: #191918;
+  --eiweiss: #7ea6da; --fett: #e8b84a; --kh: #b79ad6; --ballast: #8fbf7a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -32,8 +34,8 @@ a { color: var(--gruen); }
 .zahl, td.z, .wertzahl { font-variant-numeric: tabular-nums; }
 
 /* Rahmen: Leiste links, am Telefon unten */
-.rahmen { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
-.leiste { position: sticky; top: 0; height: 100vh; padding: 14px 8px 0; display: flex; flex-direction: column;
+.rahmen { display: grid; grid-template-columns: var(--leistenbreite, 260px) 1fr; min-height: 100vh; }
+.leiste { position: sticky; top: 0; height: 100vh; padding: 14px 8px 0; min-width: 0; display: flex; flex-direction: column;
           gap: 14px; border-right: 1px solid var(--linie); background: var(--leiste); }
 .marke { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; letter-spacing: -.01em;
          line-height: 1; color: var(--tinte); text-decoration: none; padding: 0 6px; }
@@ -50,6 +52,38 @@ a { color: var(--gruen); }
                border-top: 1px solid var(--linie); margin-left: -8px; margin-right: -8px; padding-left: 16px; }
 .punkt { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--leise); margin-right: 6px; }
 .punkt.an { background: var(--gruen); }
+.leistenkopf { display: flex; align-items: center; justify-content: space-between; }
+.symbolknopf { border: none; background: transparent; color: var(--leise); width: 24px; height: 24px; padding: 0; border-radius: 4px;
+               display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; cursor: pointer; }
+.symbolknopf:hover { background: var(--flaeche2); color: var(--tinte); }
+.aufklappen { display: none; }
+.leiste-kante { position: absolute; top: 0; right: -2px; bottom: 0; width: 4px; cursor: col-resize; z-index: 5; touch-action: none; }
+.leiste-kante:hover, .leiste-kante.zieht { background: #2383e2; opacity: .5; }
+.leiste { position: sticky; }
+.leistenfuss { position: relative; }
+.konto-knopf { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-left: -8px; border: none; border-radius: var(--r1);
+               background: transparent; color: var(--tinte); font-size: 13px; text-align: left; cursor: pointer; }
+.konto-knopf:hover { background: var(--flaeche2); }
+.konto-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.konto-pfeil { color: var(--leise); font-size: 10px; }
+.kuerzel { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
+           background: var(--akzent, #1b6ec2); color: var(--akzent-text, #fff); font-size: 11px; font-weight: 600; }
+.konto-menue { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); z-index: 40; background: var(--flaeche);
+               border: 1px solid var(--linie); border-radius: 8px; box-shadow: 0 6px 24px rgba(15, 15, 15, .18); padding: 4px; color: var(--tinte); }
+.konto-menue-titel { font-size: 11px; color: var(--leise); padding: 6px 10px 2px; }
+.konto-menue-zeile { display: block; padding: 7px 10px; border-radius: 5px; color: var(--tinte); text-decoration: none; font-size: 13px; }
+.konto-menue-zeile:hover { background: var(--flaeche2); }
+.dwahl { display: flex; gap: 4px; padding: 4px 10px 8px; flex-wrap: wrap; }
+.dwahl button { padding: 3px 8px; font-size: 12px; border-radius: 5px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); cursor: pointer; }
+.dwahl button.aktiv { border-color: var(--akzent, #1b6ec2); color: var(--gruen); }
+.dwahl .farbe { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+.dwahl .farbe.aktiv { border-color: var(--tinte); }
+@media (min-width: 861px) {
+  .leiste-zu .rahmen { grid-template-columns: 34px 1fr; }
+  .leiste-zu .leiste { padding: 10px 0 0; align-items: center; }
+  .leiste-zu .leiste > :not(.aufklappen) { display: none; }
+  .leiste-zu .aufklappen { display: inline-flex; }
+}
 main { padding: 56px 48px 80px; max-width: 1200px; width: 100%; margin: 0 auto; }
 .kopfleiste { display: none; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--leiste); border-bottom: 1px solid var(--linie); }
 .kopfleiste .marke { padding: 0; }
@@ -58,7 +92,8 @@ main { padding: 56px 48px 80px; max-width: 1200px; width: 100%; margin: 0 auto; 
   .leiste { position: fixed; z-index: 20; top: auto; bottom: 0; left: 0; right: 0; height: auto; padding: 6px 8px;
             padding-bottom: calc(6px + env(safe-area-inset-bottom)); flex-direction: row; border-right: 0;
             border-top: 1px solid var(--linie); background: var(--flaeche); }
-  .leiste .marke, .leistenfuss { display: none; }
+  .leiste .marke, .leistenfuss, .leistenkopf .symbolknopf, .leiste-kante, .aufklappen { display: none !important; }
+  .leistenkopf { display: contents; }
   .nav { flex-direction: row; width: 100%; justify-content: space-around; }
   .nav::before { display: none; }
   .nav a { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 4px; flex: 1; color: var(--leise); }
@@ -88,7 +123,7 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
          border-radius: var(--r1); padding: 5px 12px; cursor: pointer; font-size: 13px; text-decoration: none; color: var(--tinte); }
 .knopf:hover { background: var(--flaeche2); }
 .knopf.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .knopf.haupt { color: #fff; } }
+:root[data-grundton="dunkel"] .knopf.haupt { color: #fff; }
 .knopf.haupt:hover { filter: brightness(.92); background: var(--gruen); }
 .knopf.still { border-color: transparent; background: transparent; color: var(--leise); padding: 6px 8px; }
 .knopf.still:hover { color: var(--tinte); background: var(--flaeche2); }
@@ -278,8 +313,12 @@ dialog::backdrop { background: rgba(15, 15, 15, .35); }
 <body>
 <div class="kopfleiste"><a class="marke" href="#/woche"><img src="favicon.svg" alt="">Foodr</a></div>
 <div class="rahmen">
-  <aside class="leiste">
-    <a class="marke" href="#/woche"><img src="favicon.svg" alt="">Foodr</a>
+  <aside class="leiste seitenleiste" id="seitenleiste">
+    <button type="button" class="symbolknopf aufklappen" data-leiste-umschalten title="Seitenleiste zeigen (Strg+\)" aria-label="Seitenleiste zeigen">»</button>
+    <div class="leistenkopf">
+      <a class="marke" href="#/woche"><img src="favicon.svg" alt="">Foodr</a>
+      <button type="button" class="symbolknopf" data-leiste-umschalten title="Seitenleiste einklappen (Strg+\)" aria-label="Seitenleiste einklappen">«</button>
+    </div>
     <nav class="nav" aria-label="Bereiche">
       <a href="#/woche" data-bereich="woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Woche</a>
       <a href="#/einkauf" data-bereich="einkauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>Einkauf</a>
@@ -287,7 +326,15 @@ dialog::backdrop { background: rgba(15, 15, 15, .35); }
       <a href="#/lebensmittel" data-bereich="lebensmittel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5-2.5-6-2.5-7 1.5-1 4 2 11 5 11 1 0 1.5-.6 2-.6s1 .6 2 .6c3 0 6-7 5-11-1-4-5.5-4-7-1.5z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg>Lebensmittel</a>
       <a href="#/mehr" data-bereich="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Mehr</a>
     </nav>
-    <div class="leistenfuss"><div id="bestand"></div><div id="modellstand"></div><div id="ssostand-leiste"></div></div>
+    <div class="leistenfuss"><div id="bestand"></div><div id="modellstand"></div>
+      <button type="button" class="konto-knopf" id="kontoknopf" aria-haspopup="true" aria-expanded="false"><span id="ssostand-leiste" class="konto-name">Darstellung</span><span class="konto-pfeil">▾</span></button>
+      <div class="konto-menue" id="kontomenue" hidden>
+        <div class="konto-menue-titel">Grundton</div><div class="dwahl" data-toene></div>
+        <div class="konto-menue-titel">Akzent</div><div class="dwahl" data-akzente></div>
+        <a class="konto-menue-zeile" id="abmelden" href="/sso/abmelden" hidden>Abmelden</a>
+      </div>
+    </div>
+    <div class="leiste-kante" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück"></div>
   </aside>
   <main id="inhalt"></main>
 </div>
@@ -368,7 +415,11 @@ async function ladeStatus() {
   $('#bestand').textContent = `${grosseZahl(s.lebensmittel)} Lebensmittel, ${s.rezepte} Rezepte`;
   $('#modellstand').innerHTML = `<span class="punkt ${s.ollama ? 'an' : ''}"></span>${esc(s.modell)} ${s.ollama ? 'bereit' : 'nicht erreichbar'}`;
   const wer = zustand.sso?.nutzer;
-  $('#ssostand-leiste').innerHTML = wer ? `${esc(wer.name || wer.nutzer)} · <a href="/sso/abmelden">Abmelden</a>` : '';
+  const kn = $('#kontoknopf'), name = wer ? (wer.name || wer.nutzer) : '';
+  $('#ssostand-leiste').textContent = name || 'Darstellung';
+  kn.querySelector('.kuerzel')?.remove();
+  if (name) kn.insertAdjacentHTML('afterbegin', `<span class="kuerzel" aria-hidden="true">${esc(name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span>`);
+  $('#abmelden').hidden = !wer;
 }
 
 function zeigeAnmeldung() {
