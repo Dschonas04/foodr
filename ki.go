@@ -11,10 +11,11 @@ import (
 	"time"
 )
 
-// Anbindung an die eigene Ollama-Instanz im Heimnetz. Nichts verlaesst das Netz.
+// Anbindung an den eigenen Sprachmodell-Server im Heimnetz (llama-server oder
+// jeder andere Server mit OpenAI-Schnittstelle /v1). Nichts verlaesst das Netz.
 
 type KI struct {
-	Adresse string // z. B. http://localhost:11434
+	Adresse string // z. B. http://localhost:8080 (ohne /v1)
 	Modell  string
 	Klient  *http.Client
 }
@@ -36,61 +37,74 @@ type chatAnfrage struct {
 	Modell      string         `json:"model"`
 	Nachrichten []nachricht    `json:"messages"`
 	Strom       bool           `json:"stream"`
-	Format      string         `json:"format,omitempty"`
-	KeepAlive   string         `json:"keep_alive,omitempty"`
-	Optionen    map[string]any `json:"options,omitempty"`
+	Temperatur  float64        `json:"temperature"`
+	Format      map[string]any `json:"response_format,omitempty"`
 	// Denkende Modelle (gemma4, qwen3) schreiben sonst erst seitenweise
 	// Gedanken: das dauert das Zehnfache und sprengt bei JSON das
 	// Kontextfenster, die eigentliche Antwort bleibt dann leer.
-	Denken *bool `json:"think,omitempty"`
+	Vorlage map[string]any `json:"chat_template_kwargs,omitempty"`
 }
 
-var nichtDenken = func() *bool { f := false; return &f }()
+var nichtDenken = map[string]any{"enable_thinking": false}
 
 type chatAntwort struct {
-	Nachricht nachricht `json:"message"`
-	Fehler    string    `json:"error"`
+	Auswahl []struct {
+		Nachricht nachricht `json:"message"`
+	} `json:"choices"`
+	Fehler *struct {
+		Meldung string `json:"message"`
+	} `json:"error"`
+}
+
+// sende schickt eine Anfrage an /v1/chat/completions und liefert den Rumpf.
+func (k *KI) sende(ctx context.Context, anfrageRumpf any) ([]byte, error) {
+	rumpf, _ := json.Marshal(anfrageRumpf)
+	anfrage, err := http.NewRequestWithContext(ctx, http.MethodPost, k.Adresse+"/v1/chat/completions", bytes.NewReader(rumpf))
+	if err != nil {
+		return nil, err
+	}
+	anfrage.Header.Set("Content-Type", "application/json")
+	antwort, err := k.Klient.Do(anfrage)
+	if err != nil {
+		return nil, fmt.Errorf("Sprachmodell nicht erreichbar: %w", err)
+	}
+	defer antwort.Body.Close()
+	daten, err := io.ReadAll(antwort.Body)
+	if err != nil {
+		return nil, err
+	}
+	if antwort.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("Sprachmodell antwortet %d: %s", antwort.StatusCode, kurz(string(daten)))
+	}
+	return daten, nil
 }
 
 // Fragt das Modell und erwartet ein JSON-Objekt zurueck.
 func (k *KI) FrageJSON(ctx context.Context, anweisung, auftrag string, ziel any) error {
-	rumpf, _ := json.Marshal(chatAnfrage{
+	daten, err := k.sende(ctx, chatAnfrage{
 		Modell: k.Modell,
 		Nachrichten: []nachricht{
 			{Rolle: "system", Inhalt: anweisung},
 			{Rolle: "user", Inhalt: auftrag},
 		},
-		Strom:     false,
-		Format:    "json",
-		KeepAlive: "15m",
-		Optionen:  map[string]any{"temperature": 0.7, "num_ctx": 8192},
-		Denken:    nichtDenken,
+		Temperatur: 0.7,
+		Format:     map[string]any{"type": "json_object"},
+		Vorlage:    nichtDenken,
 	})
-	anfrage, err := http.NewRequestWithContext(ctx, http.MethodPost, k.Adresse+"/api/chat", bytes.NewReader(rumpf))
 	if err != nil {
 		return err
-	}
-	anfrage.Header.Set("Content-Type", "application/json")
-	antwort, err := k.Klient.Do(anfrage)
-	if err != nil {
-		return fmt.Errorf("Ollama nicht erreichbar: %w", err)
-	}
-	defer antwort.Body.Close()
-	daten, err := io.ReadAll(antwort.Body)
-	if err != nil {
-		return err
-	}
-	if antwort.StatusCode != http.StatusOK {
-		return fmt.Errorf("Ollama antwortet %d: %s", antwort.StatusCode, kurz(string(daten)))
 	}
 	var a chatAntwort
 	if err := json.Unmarshal(daten, &a); err != nil {
 		return fmt.Errorf("Antwort unlesbar: %w", err)
 	}
-	if a.Fehler != "" {
-		return fmt.Errorf("Ollama: %s", a.Fehler)
+	if a.Fehler != nil {
+		return fmt.Errorf("Sprachmodell: %s", a.Fehler.Meldung)
 	}
-	text := schaeleJSON(a.Nachricht.Inhalt)
+	if len(a.Auswahl) == 0 {
+		return fmt.Errorf("Sprachmodell: leere Antwort")
+	}
+	text := schaeleJSON(a.Auswahl[0].Nachricht.Inhalt)
 	if err := json.Unmarshal([]byte(text), ziel); err != nil {
 		return fmt.Errorf("Modellantwort ist kein brauchbares JSON: %w (%s)", err, kurz(text))
 	}
@@ -130,7 +144,7 @@ func kurz(s string) string {
 }
 
 func (k *KI) Erreichbar(ctx context.Context) (bool, []string) {
-	anfrage, err := http.NewRequestWithContext(ctx, http.MethodGet, k.Adresse+"/api/tags", nil)
+	anfrage, err := http.NewRequestWithContext(ctx, http.MethodGet, k.Adresse+"/v1/models", nil)
 	if err != nil {
 		return false, nil
 	}
@@ -140,7 +154,9 @@ func (k *KI) Erreichbar(ctx context.Context) (bool, []string) {
 	}
 	defer antwort.Body.Close()
 	var d struct {
-		Modelle []struct{ Name string } `json:"models"`
+		Modelle []struct {
+			Name string `json:"id"`
+		} `json:"data"`
 	}
 	if json.NewDecoder(antwort.Body).Decode(&d) != nil {
 		return false, nil

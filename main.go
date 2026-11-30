@@ -1,7 +1,7 @@
 // Foodr -- Essensplaner mit Lebensmitteldatenbank fuer den eigenen Haushalt.
 //
 // Ein Dienst, eine Datenbank, ein Modell im eigenen Netz: die Rezepte liegen
-// in PostgreSQL, die Auswahl der Woche trifft Ollama, die Naehrwerte kommen
+// in PostgreSQL, die Auswahl der Woche trifft ein lokales Sprachmodell, die Naehrwerte kommen
 // aus dem Bundeslebensmittelschluessel. Die Oberflaeche ist eine Webanwendung
 // auf derselben Adresse.
 package main
@@ -47,8 +47,10 @@ func main() {
 	}
 
 	ki := NeueKI(
-		umgebung("OLLAMA_ADRESSE", "http://localhost:11434"),
-		umgebung("OLLAMA_MODELL", "qwen2.5:7b-instruct"),
+		// KI_*: jeder Server mit OpenAI-Schnittstelle (llama-server, Ollama, vLLM).
+		// OLLAMA_* gilt weiter fuer bestehende Einrichtungen.
+		umgebung("KI_ADRESSE", umgebung("OLLAMA_ADRESSE", "http://localhost:8080")),
+		umgebung("KI_MODELL", umgebung("OLLAMA_MODELL", "qwen2.5-7b-instruct")),
 		12*time.Minute, // ein grosses Modell auf einer Karte braucht Zeit
 	)
 	planer := &Planer{ablage: ablage, ki: ki}

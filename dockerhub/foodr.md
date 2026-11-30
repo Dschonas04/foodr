@@ -1,6 +1,6 @@
 # Foodr
 
-Essensplaner mit Lebensmitteldatenbank für den eigenen Haushalt, als Webanwendung. Rezepte landen in einem Pool, ein lokales Sprachmodell (Ollama) wählt daraus die Woche aus, Foodr rechnet Einkaufsliste und Nährwerte. Nichts davon verlässt das eigene Netz.
+Essensplaner mit Lebensmitteldatenbank für den eigenen Haushalt, als Webanwendung. Rezepte landen in einem Pool, ein lokales Sprachmodell (llama-server, Ollama oder ein anderer Server mit OpenAI-Schnittstelle) wählt daraus die Woche aus, Foodr rechnet Einkaufsliste und Nährwerte. Nichts davon verlässt das eigene Netz.
 
 Quellcode, Anleitung und Changelog: [https://github.com/Dschonas04/foodr](https://github.com/Dschonas04/foodr)
 
@@ -22,8 +22,8 @@ services:
     depends_on: [db]
     environment:
       FOODR_DB: postgres://foodr:foodr@db:5432/foodr?sslmode=disable
-      OLLAMA_ADRESSE: http://host.docker.internal:11434
-      OLLAMA_MODELL: qwen2.5:7b-instruct
+      KI_ADRESSE: http://host.docker.internal:8080
+      KI_MODELL: qwen2.5-7b-instruct
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: [foodr_einstellungen:/einstellungen]
     ports: ["8300:8300"]

@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Sprachmodell über die OpenAI-Schnittstelle (`/v1/chat/completions`, `/v1/models`) statt der Ollama-eigenen: läuft mit llama-server, Ollama, vLLM und anderen. Neue Variablen `KI_ADRESSE` (ohne `/v1`) und `KI_MODELL`, `OLLAMA_ADRESSE`/`OLLAMA_MODELL` gelten weiter. Werkzeugaufrufe mit `tool_call_id`, Denkphase aus per `chat_template_kwargs`.
 - Bedienung wie Nexora: Seitenleiste einklappen (Strg+\) und in der Breite ziehen, Kontomenü unten mit Grundton (wie System, grauweiß, reinweiß, dunkel) und Akzentfarbe.
 - Rezepte haben eine feste Gruppe (Suppen, Eintöpfe, Nudeln, Aufläufe ...) und eine Küche (Deutsch, Italienisch, Indien ...). Rezeptlisten sind danach gegliedert und filterbar, die Küchenansicht startet mit Gruppenkacheln; der Chat sucht auch nach Gruppe und Küche.
 - Neue Rezepte im Kochbuchstil: sachliche Beschreibung, Schritte im Infinitiv, keine Werbesprache; ohne Quellenvermerk und ohne freie Etiketten.

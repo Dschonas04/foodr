@@ -1,18 +1,16 @@
 package main
 
 // Der Kochassistent: ein Gespraech mit dem Modell, das nicht nur antwortet,
-// sondern handelt. Es bekommt Werkzeuge (Ollama "tools"): Plan lesen, Rezepte
+// sondern handelt. Es bekommt Werkzeuge ("tools" der OpenAI-Schnittstelle): Plan lesen, Rezepte
 // suchen und lesen, Tage belegen, tauschen oder neu erfinden, abhaken,
 // Einkaufsliste und Vorrat, Naehrwerte aus der Lebensmitteldatenbank und eine
 // ganze Woche planen. Das Modell entscheidet, welche es braucht; Foodr fuehrt
 // sie aus und gibt das Ergebnis zurueck, bis eine Antwort steht.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strconv"
@@ -43,11 +41,13 @@ type wNachricht struct {
 	Rolle    string    `json:"role"`
 	Inhalt   string    `json:"content"`
 	Aufrufe  []wAufruf `json:"tool_calls,omitempty"`
-	Werkzeug string    `json:"tool_name,omitempty"`
-	Gedanken string    `json:"thinking,omitempty"`
+	Werkzeug string    `json:"tool_call_id,omitempty"`
+	Gedanken string    `json:"reasoning_content,omitempty"`
 }
 
 type wAufruf struct {
+	ID       string `json:"id,omitempty"`
+	Art      string `json:"type,omitempty"`
 	Funktion struct {
 		Name      string          `json:"name"`
 		Argumente json.RawMessage `json:"arguments"`
@@ -585,7 +585,7 @@ func (d *Dienst) chat(w http.ResponseWriter, r *http.Request) {
 			if schreibendeWerkzeuge[auf.Funktion.Name] && !darfAendern {
 				err = fmt.Errorf("nicht ausgeführt: der Nutzer hat um keine Änderung gebeten; frag nach, ob du das tun sollst")
 			} else {
-				ergebnis, err = d.fuehreAus(ctx, auf.Funktion.Name, auf.Funktion.Argumente, erg)
+				ergebnis, err = d.fuehreAus(ctx, auf.Funktion.Name, argumente(auf.Funktion.Argumente), erg)
 			}
 			var inhalt []byte
 			if err != nil {
@@ -598,45 +598,51 @@ func (d *Dienst) chat(w http.ResponseWriter, r *http.Request) {
 			if len(inhalt) > 12000 {
 				inhalt = append(inhalt[:12000], []byte("…")...)
 			}
-			nachrichten = append(nachrichten, wNachricht{Rolle: "tool", Werkzeug: auf.Funktion.Name, Inhalt: string(inhalt)})
+			nachrichten = append(nachrichten, wNachricht{Rolle: "tool", Werkzeug: auf.ID, Inhalt: string(inhalt)})
 		}
 	}
 	gib(w, map[string]any{"antwort": "Das war mir zu verschachtelt. Frag bitte etwas einfacher.", "geaendert": erg.geaendert, "schritte": erg.schritte})
 }
 
-// chatRunde: eine Anfrage an Ollama mit Werkzeugen.
+// chatRunde: eine Anfrage an das Sprachmodell mit Werkzeugen (OpenAI-Schnittstelle).
 func (k *KI) chatRunde(ctx context.Context, nachrichten []wNachricht, wz []wWerkzeug) (wNachricht, error) {
-	rumpf, _ := json.Marshal(map[string]any{
-		"model": k.Modell, "messages": nachrichten, "tools": wz, "stream": false, "keep_alive": "15m",
-		"think":   false,
-		"options": map[string]any{"temperature": 0.4, "num_ctx": 16384},
+	daten, err := k.sende(ctx, map[string]any{
+		"model": k.Modell, "messages": nachrichten, "tools": wz, "stream": false,
+		"temperature":          0.4,
+		"chat_template_kwargs": nichtDenken,
 	})
-	anfrage, err := http.NewRequestWithContext(ctx, http.MethodPost, k.Adresse+"/api/chat", bytes.NewReader(rumpf))
 	if err != nil {
 		return wNachricht{}, err
-	}
-	anfrage.Header.Set("Content-Type", "application/json")
-	antwort, err := k.Klient.Do(anfrage)
-	if err != nil {
-		return wNachricht{}, fmt.Errorf("Ollama nicht erreichbar: %w", err)
-	}
-	defer antwort.Body.Close()
-	daten, err := io.ReadAll(antwort.Body)
-	if err != nil {
-		return wNachricht{}, err
-	}
-	if antwort.StatusCode != http.StatusOK {
-		return wNachricht{}, fmt.Errorf("Ollama antwortet %d: %s", antwort.StatusCode, kurz(string(daten)))
 	}
 	var a struct {
-		Nachricht wNachricht `json:"message"`
-		Fehler    string     `json:"error"`
+		Auswahl []struct {
+			Nachricht wNachricht `json:"message"`
+		} `json:"choices"`
+		Fehler *struct {
+			Meldung string `json:"message"`
+		} `json:"error"`
 	}
 	if err := json.Unmarshal(daten, &a); err != nil {
 		return wNachricht{}, fmt.Errorf("Antwort unlesbar: %w", err)
 	}
-	if a.Fehler != "" {
-		return wNachricht{}, fmt.Errorf("Ollama: %s", a.Fehler)
+	if a.Fehler != nil {
+		return wNachricht{}, fmt.Errorf("Sprachmodell: %s", a.Fehler.Meldung)
 	}
-	return a.Nachricht, nil
+	if len(a.Auswahl) == 0 {
+		return wNachricht{}, fmt.Errorf("Sprachmodell: leere Antwort")
+	}
+	return a.Auswahl[0].Nachricht, nil
+}
+
+// argumente: die OpenAI-Schnittstelle liefert die Argumente als JSON in einer
+// Zeichenkette, aeltere Server als Objekt. Beides wird zu rohem JSON.
+func argumente(roh json.RawMessage) json.RawMessage {
+	var text string
+	if json.Unmarshal(roh, &text) == nil {
+		if strings.TrimSpace(text) == "" {
+			return json.RawMessage("{}")
+		}
+		return json.RawMessage(text)
+	}
+	return roh
 }

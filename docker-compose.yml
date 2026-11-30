@@ -1,5 +1,5 @@
 # Foodr: Dienst und Datenbank. Die Weboberflaeche liegt unter
-# http://<Wirt>:8300. Ollama laeuft getrennt; die Adresse kommt aus .env.
+# http://<Wirt>:8300. Der Sprachmodell-Server laeuft getrennt; die Adresse kommt aus .env.
 services:
   db:
     image: postgres:16-alpine
@@ -36,8 +36,8 @@ services:
       FOODR_SSO_AUS: ${FOODR_SSO_AUS:-}
       FOODR_AUTOPLAN: ${FOODR_AUTOPLAN:-an}
       FOODR_OFF: ${FOODR_OFF:-an}
-      OLLAMA_ADRESSE: ${OLLAMA_ADRESSE:-http://host.docker.internal:11434}
-      OLLAMA_MODELL: ${OLLAMA_MODELL:-qwen2.5:7b-instruct}
+      KI_ADRESSE: ${KI_ADRESSE:-http://host.docker.internal:8080}
+      KI_MODELL: ${KI_MODELL:-qwen2.5-7b-instruct}
       PORT: '8300'
     extra_hosts:
       - 'host.docker.internal:host-gateway'

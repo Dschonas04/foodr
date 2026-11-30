@@ -14,7 +14,7 @@ import (
 // Die Auswahl der Woche. Das Modell entscheidet, aber es entscheidet nur
 // innerhalb dessen, was hier erlaubt ist: bekannte Rezept-Nummern, die
 // gewuenschten Tage, keine Wiederholung. Alles, was nicht passt, fuellt die
-// Bewertung unten auf -- ein Plan kommt also auch zustande, wenn Ollama
+// Bewertung unten auf -- ein Plan kommt also auch zustande, wenn das Sprachmodell
 // gerade schweigt.
 
 const anweisung = `Du bist der Essensplaner eines Haushalts. Du waehlst aus einer
@@ -148,7 +148,7 @@ func (p *Planer) Erzeuge(ctx context.Context, auf Auftrag) (*Plan, string, error
 	var meldung string
 	switch {
 	case letzterFehler != nil && len(gewaehlt) == 0:
-		meldung = "Ollama hat nicht geantwortet, der Plan kommt aus der Bewertung: " +
+		meldung = "Das Sprachmodell hat nicht geantwortet, der Plan kommt aus der Bewertung: " +
 			letzterFehler.Error()
 	case len(gewaehlt) < len(tage):
 		meldung = fmt.Sprintf("%d von %d Tagen kamen vom Modell, der Rest aus der Bewertung.",

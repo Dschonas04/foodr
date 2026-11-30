@@ -9,7 +9,7 @@
 <img src="docs/logo.svg" alt="" width="96" align="right">
 
 Essensplaner mit Lebensmitteldatenbank für den eigenen Haushalt, als
-Webanwendung. Rezepte wandern in einen Pool, ein lokales Sprachmodell (Ollama)
+Webanwendung. Rezepte wandern in einen Pool, ein lokales Sprachmodell (llama-server, Ollama oder ein anderer Server mit OpenAI-Schnittstelle)
 wählt daraus die Woche aus, Foodr rechnet Einkaufsliste und Nährwerte. Nichts
 davon verlässt das eigene Netz.
 
@@ -46,12 +46,12 @@ Einkaufsliste abhaken und in 7.140 Lebensmitteln nach Kürbis suchen.*
 ## Starten
 
 ```bash
-cp .env.beispiel .env            # Ollama-Adresse und Modell eintragen
+cp .env.beispiel .env            # Adresse des Sprachmodell-Servers und Modell eintragen
 docker compose up -d --build
 ```
 
 Danach läuft die Oberfläche auf `http://localhost:8300`. Ohne erreichbares
-Ollama funktioniert alles außer dem Einlesen von Rezepten; der Wochenplan
+Sprachmodell funktioniert alles außer dem Einlesen von Rezepten; der Wochenplan
 entsteht dann aus der eigenen Bewertung (siehe unten).
 
 Zwölf Beispielrezepte liegen in [`beispiele/rezepte.json`](beispiele/rezepte.json):
@@ -66,8 +66,8 @@ python3 -c 'import json; [print(json.dumps(r)) for r in json.load(open("beispiel
 | Variable | Vorgabe | Wozu |
 |----------|---------|------|
 | `FOODR_DB` | `postgres://foodr:foodr@db:5432/foodr?sslmode=disable` | Datenbank |
-| `OLLAMA_ADRESSE` | `http://localhost:11434` (im Verbund `host.docker.internal`) | Modellrechner |
-| `OLLAMA_MODELL` | `qwen2.5:7b-instruct` | Modell |
+| `KI_ADRESSE` | `http://localhost:8080` (im Verbund `host.docker.internal`) | Sprachmodell-Server mit OpenAI-Schnittstelle (`/v1`), etwa llama-server, Ollama oder vLLM; Adresse ohne `/v1` |
+| `KI_MODELL` | `qwen2.5-7b-instruct` | Modellname, wie ihn der Server unter `/v1/models` nennt |
 | `FOODR_AUTOPLAN` | `an` | sonntägliche Planung |
 | `FOODR_AUTOPLAN_STUNDE` | `17` | ab wann sonntags |
 | `FOODR_KENNWORT` | leer | gesetzt: Anmeldung in der Oberfläche, Schnittstelle braucht Kopfzeile `X-Foodr` |
