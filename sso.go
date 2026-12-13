@@ -280,6 +280,10 @@ func (s *SSO) Wer(r *http.Request) (SSONutzer, bool) {
 	}
 	// Wechselt der Anbieter, der Client oder die Freigabeliste, gelten alte
 	// Sitzungen nicht mehr.
+	// Ist SSO aus, gilt auch keine SSO-Sitzung mehr: Abschalten sperrt aus.
+	if !s.An() {
+		return SSONutzer{}, false
+	}
 	k := s.konfig()
 	if n.Aussteller != k.Aussteller || n.ClientID != k.ClientID || !ssoErlaubt(k.Erlaubt, n.SSONutzer) {
 		return SSONutzer{}, false

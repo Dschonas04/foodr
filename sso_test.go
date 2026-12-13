@@ -257,3 +257,22 @@ func TestSSOAnmeldeseite(t *testing.T) {
 		t.Fatal("fremdes Ziel übernommen")
 	}
 }
+
+func TestSSOSitzungEndetMitAbschalten(t *testing.T) {
+	s := NeuesSSO("Test", filepath.Join(t.TempDir(), "sso.json"), "TEST_SSO_AUS")
+	s.k = SSOKonfig{Aktiv: true, Aussteller: "https://anbieter.invalid", ClientID: "app"}
+	w := httptest.NewRecorder()
+	s.setzen(w, httptest.NewRequest("GET", "/", nil), ssoKeks, ssoSitzung{SSONutzer: SSONutzer{Kennung: "u1", Nutzer: "anna"},
+		Aussteller: "https://anbieter.invalid", ClientID: "app", Bis: time.Now().Add(time.Hour).Unix()}, time.Hour)
+	r := httptest.NewRequest("GET", "/", nil)
+	for _, c := range w.Result().Cookies() {
+		r.AddCookie(c)
+	}
+	if _, ok := s.Wer(r); !ok {
+		t.Fatal("Sitzung sollte bei eingeschaltetem SSO gelten")
+	}
+	s.k.Aktiv = false
+	if _, ok := s.Wer(r); ok {
+		t.Fatal("Sitzung gilt noch, obwohl SSO aus ist")
+	}
+}
