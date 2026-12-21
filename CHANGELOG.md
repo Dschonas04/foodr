@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- SSO: eigene Keks-Namen je App. Apps auf demselben Host überschrieben sich Sitzung und Rückweg, die Anmeldung endete mit „Die Anmeldung ist abgelaufen“. Einmal neu anmelden nötig.
 - Sicherheit: Wird SSO abgeschaltet, gilt keine bestehende SSO-Sitzung mehr.
 - Sprachmodell über die OpenAI-Schnittstelle (`/v1/chat/completions`, `/v1/models`) statt der Ollama-eigenen: läuft mit llama-server, Ollama, vLLM und anderen. Neue Variablen `KI_ADRESSE` (ohne `/v1`) und `KI_MODELL`, `OLLAMA_ADRESSE`/`OLLAMA_MODELL` gelten weiter. Werkzeugaufrufe mit `tool_call_id`, Denkphase aus per `chat_template_kwargs`.
 - Bedienung wie Nexora: Seitenleiste einklappen (Strg+\) und in der Breite ziehen, Kontomenü unten mit Grundton (wie System, grauweiß, reinweiß, dunkel) und Akzentfarbe.

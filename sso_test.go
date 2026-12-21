@@ -276,3 +276,25 @@ func TestSSOSitzungEndetMitAbschalten(t *testing.T) {
 		t.Fatal("Sitzung gilt noch, obwohl SSO aus ist")
 	}
 }
+
+// Apps auf demselben Host (anderer Port) dürfen sich die Kekse nicht
+// gegenseitig überschreiben: Kekse unterscheiden nicht nach Port.
+func TestSSOKeksJeApp(t *testing.T) {
+	a := NeuesSSO("Foodr", filepath.Join(t.TempDir(), "a.json"), "TEST_SSO_AUS")
+	b := NeuesSSO("Loadr", filepath.Join(t.TempDir(), "b.json"), "TEST_SSO_AUS")
+	w := httptest.NewRecorder()
+	a.setzen(w, httptest.NewRequest("GET", "/", nil), ssoKeks, map[string]string{"x": "a"}, time.Minute)
+	b.setzen(w, httptest.NewRequest("GET", "/", nil), ssoKeks, map[string]string{"x": "b"}, time.Minute)
+	k := w.Result().Cookies()
+	if len(k) != 2 || k[0].Name == k[1].Name {
+		t.Fatalf("Kekse kollidieren: %v", k)
+	}
+	r := httptest.NewRequest("GET", "/", nil)
+	for _, c := range k {
+		r.AddCookie(c)
+	}
+	var va, vb map[string]string
+	if !a.lesen(r, ssoKeks, &va) || !b.lesen(r, ssoKeks, &vb) || va["x"] != "a" || vb["x"] != "b" {
+		t.Fatalf("gelesen: %v %v", va, vb)
+	}
+}
