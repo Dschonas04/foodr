@@ -1,9 +1,9 @@
-// Darstellung wie in Nexora: Grundton, Akzent, Seitenleiste ein- und ausklappen
+// Gemeinsam für alle Web-Apps: hell oder dunkel, Akzent, Seitenleiste ein- und ausklappen
 // (auch mit Strg+\) und in der Breite ziehen. Steht im <head>, damit Grundton und
 // Akzent vor dem ersten Bild sitzen. Gemerkt wird im Browser.
 (function () {
   var d = document.documentElement;
-  var GRUND = { grau: "#f7f7f6", weiss: "#ffffff", dunkel: "#1f1f1e" };
+  var GRUND = { hell: "#ffffff", dunkel: "#1b2632" };
   function lies(k) { try { return localStorage.getItem("darstellung." + k); } catch (e) { return null; } }
   function merke(k, v) { try { localStorage.setItem("darstellung." + k, v); } catch (e) {} }
 
@@ -23,15 +23,15 @@
 
   function ton() {
     var t = lies("grundton") || "auto";
-    if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "grau";
-    return GRUND[t] ? t : "grau";
+    if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
+    return GRUND[t] ? t : "hell"; // auch für die früheren Töne grau und weiss
   }
   function anwenden() {
     var t = ton(), a = lies("akzent") || "#1b6ec2";
     if (!/^#[0-9a-fA-F]{6}$/.test(a)) a = "#1b6ec2";
     d.setAttribute("data-grundton", t);
     d.style.setProperty("--akzent", a);
-    d.style.setProperty("--akzent-text", kontrast(a, "#ffffff") >= 3 ? "#ffffff" : "#1f1f1e");
+    d.style.setProperty("--akzent-text", kontrast(a, "#ffffff") >= 3 ? "#ffffff" : "#17222e");
     d.style.setProperty("--akzent-lesbar", lesbar(a, GRUND[t]));
     var b = parseInt(lies("breite"), 10);
     if (b >= 200 && b <= 420) d.style.setProperty("--leistenbreite", b + "px");
@@ -41,7 +41,7 @@
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", anwenden);
 
   var AKZENTE = [["#1b6ec2", "Blau"], ["#2ea043", "Grün"], ["#8250df", "Violett"], ["#bf5b04", "Bernstein"], ["#cf222e", "Rot"], ["#57606a", "Graphit"]];
-  var TOENE = [["auto", "Wie System"], ["grau", "Grauweiß"], ["weiss", "Reinweiß"], ["dunkel", "Dunkel"]];
+  var TOENE = [["auto", "Wie System"], ["hell", "Hell"], ["dunkel", "Dunkel"]];
 
   function umschalten() {
     merke("leiste", d.classList.contains("leiste-zu") ? "auf" : "zu");
