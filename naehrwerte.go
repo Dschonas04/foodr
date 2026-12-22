@@ -188,6 +188,9 @@ func (k *Katalog) kandidaten(text string) []*Lebensmittel {
 			liste = append(liste, treffer{lm, p})
 		}
 	}
+	if zeilen.Err() != nil {
+		return nil
+	}
 	sort.SliceStable(liste, func(i, j int) bool {
 		if liste[i].punkte != liste[j].punkte {
 			return liste[i].punkte > liste[j].punkte

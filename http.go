@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Dschonas04/baukasten/sso"
 )
 
 type Dienst struct {
@@ -21,7 +23,7 @@ type Dienst struct {
 	katalog    *Katalog
 	kennwort   string
 	offAdresse string
-	sso        *SSO
+	sso        *sso.SSO
 }
 
 func (d *Dienst) Wege(web http.Handler) http.Handler {

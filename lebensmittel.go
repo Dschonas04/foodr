@@ -395,6 +395,10 @@ func migriereAlteEigene(db *sql.DB) error {
 		alte = append(alte, lm)
 	}
 	zeilen.Close()
+	// Gleich fällt die alte Tabelle weg: nur weiter, wenn wirklich alles gelesen ist.
+	if err := zeilen.Err(); err != nil {
+		return err
+	}
 	tx, err := db.Begin()
 	if err != nil {
 		return err
