@@ -1,9 +1,9 @@
-// Gemeinsam für alle Web-Apps: hell oder dunkel, Akzent, Seitenleiste ein- und ausklappen
+// Gemeinsam für alle Web-Apps: Grundton wie in Nexora, Akzent, Seitenleiste ein- und ausklappen
 // (auch mit Strg+\) und in der Breite ziehen. Steht im <head>, damit Grundton und
 // Akzent vor dem ersten Bild sitzen. Gemerkt wird im Browser.
 (function () {
   var d = document.documentElement;
-  var GRUND = { hell: "#ffffff", dunkel: "#141414" };
+  var GRUND = { grau: "#f7f7f6", weiss: "#ffffff", dunkel: "#1f1f1e" };
   function lies(k) { try { return localStorage.getItem("darstellung." + k); } catch (e) { return null; } }
   function merke(k, v) { try { localStorage.setItem("darstellung." + k, v); } catch (e) {} }
 
@@ -23,8 +23,8 @@
 
   function ton() {
     var t = lies("grundton") || "auto";
-    if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
-    return GRUND[t] ? t : "hell"; // auch für die früheren Töne grau und weiss
+    if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "grau";
+    return GRUND[t] ? t : "grau"; // auch für den früheren Ton hell
   }
   // Gewählte Farbe oder "". #1b6ec2 und #2383e2 waren früher die Vorgabe, keine Wahl.
   function akzent() {
@@ -49,7 +49,7 @@
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", anwenden);
 
   var AKZENTE = [["", "Schwarzweiß"], ["#0969da", "Blau"], ["#2ea043", "Grün"], ["#8250df", "Violett"], ["#bf5b04", "Bernstein"], ["#cf222e", "Rot"], ["#57606a", "Graphit"]];
-  var TOENE = [["auto", "Wie System"], ["hell", "Hell"], ["dunkel", "Dunkel"]];
+  var TOENE = [["auto", "Wie System"], ["grau", "Grauweiß"], ["weiss", "Reinweiß"], ["dunkel", "Dunkel"]];
 
   function umschalten() {
     merke("leiste", d.classList.contains("leiste-zu") ? "auf" : "zu");
@@ -75,7 +75,7 @@
     }).join("");
     // Über das Element gesetzt: style="…" im HTML verbietet die CSP mancher Apps.
     if (farben) farben.querySelectorAll("[data-farbe]").forEach(function (b) {
-      b.style.background = b.dataset.farbe || "linear-gradient(135deg, #000 50%, #fff 50%)";
+      b.style.background = b.dataset.farbe || "linear-gradient(135deg, #191918 50%, #fff 50%)";
     });
   }
 

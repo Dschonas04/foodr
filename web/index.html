@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#efefed">
 <title>Foodr</title>
 <script src="darstellung.js"></script>
 <style>
 :root {
-  --grund: #fff; --flaeche: #fff; --flaeche2: #eee; --tinte: #0a0a0a; --leise: #5e5e5e; --linie: #dcdcdc;
-  --gruen: var(--akzent-lesbar, var(--tinte)); --gruen-hell: color-mix(in srgb, var(--akzent, #000) 9%, var(--flaeche)); --warn: #b3261e;
-  --leiste: #000; --leiste-leise: #c4c4c4;
+  --grund: #f7f7f6; --flaeche: #fff; --flaeche2: #e7e7e4; --tinte: #37352f; --leise: #86847f; --linie: #e2e2df;
+  --gruen: var(--akzent-lesbar, var(--tinte)); --gruen-hell: color-mix(in srgb, var(--akzent, #191918) 9%, var(--flaeche)); --warn: #c0392b;
+  --leiste: #efefed; --leiste-leise: #86847f;
   --eiweiss: #3f6fa8; --fett: #d9a21b; --kh: #8c6bb0; --ballast: #6e9c5a;
   --ns-a: #1e8a4c; --ns-b: #7ab648; --ns-c: #f2c12e; --ns-d: #e8822d; --ns-e: #d6452b;
-  --schrift: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; --anzeige: var(--schrift);
-  --r1: 2px; --r2: 2px; --r3: 2px;
+  --schrift: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --anzeige: var(--schrift);
+  --r1: 6px; --r2: 8px; --r3: 10px;
   color-scheme: light;
 }
 /* Hell/Dunkel und Akzent setzt darstellung.js; Töne wie basis.css im Baukasten */
+:root[data-grundton="weiss"] {
+  --grund: #fff; --flaeche2: #efefee; --leise: #9b9a97; --linie: #ededec; --leiste: #fbfbfa;
+}
 :root[data-grundton="dunkel"] {
-  --grund: #141414; --flaeche: #1a1a1a; --flaeche2: #2b2b2b; --tinte: #f2f2f2; --leise: #a8a8a8; --linie: #363636;
-  --gruen-hell: color-mix(in srgb, var(--akzent, #fff) 14%, var(--flaeche)); --warn: #ff9d95;
+  --grund: #1f1f1e; --flaeche: #2a2a28; --flaeche2: #333330; --tinte: #e6e5e2; --leise: #9a9892; --linie: #3a3a37;
+  --leiste: #191918; --leiste-leise: #9a9892;
+  --gruen-hell: color-mix(in srgb, var(--akzent, #e6e5e2) 14%, var(--flaeche)); --warn: #f28b82;
   --eiweiss: #7ea6da; --fett: #e8b84a; --kh: #b79ad6; --ballast: #8fbf7a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -33,50 +37,50 @@ a { color: var(--gruen); }
 
 /* Rahmen: Leiste links, am Telefon unten */
 .rahmen { display: grid; grid-template-columns: var(--leistenbreite, 230px) 1fr; min-height: 100vh; }
-.leiste { position: sticky; top: 0; height: 100vh; padding: 14px 0 0; min-width: 0; color: #fff; display: flex; flex-direction: column;
+.leiste { position: sticky; top: 0; height: 100vh; padding: 14px 0 0; min-width: 0; color: var(--tinte); border-right: 1px solid var(--linie); display: flex; flex-direction: column;
           gap: 14px; background: var(--leiste); }
 .marke { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600;
          line-height: 1; color: inherit; text-decoration: none; padding: 0 14px; }
 .marke img { width: 22px; height: 22px; flex: none; }
-.nav { display: flex; flex-direction: column; gap: 1px; }
-.nav::before { content: "Bereiche"; font-size: 12px; color: var(--leiste-leise); padding: 4px 14px; }
-.nav a { display: flex; gap: 8px; align-items: center; padding: 6px 14px;
-         color: var(--leiste-leise); text-decoration: none; font-size: 14px; }
-.nav a:hover { background: rgb(255 255 255 / .1); color: #fff; }
-.nav a[aria-current="page"] { background: #fff; color: #000; font-weight: 600; }
-.leiste :focus-visible { outline-color: #fff; outline-offset: -2px; }
+.nav { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; }
+.nav::before { content: "Bereiche"; font-size: 12px; color: var(--leiste-leise); padding: 4px 10px; }
+.nav a { display: flex; gap: 8px; align-items: center; padding: 5px 10px; border-radius: var(--r1);
+         color: var(--tinte); text-decoration: none; font-size: 14px; }
+.nav a:hover { background: var(--flaeche2); }
+.nav a[aria-current="page"] { background: var(--flaeche2); font-weight: 500; }
+.leiste :focus-visible { outline-offset: -2px; }
 .nav svg { width: 16px; height: 16px; flex: none; }
 .leistenfuss { margin-top: auto; font-size: 13px; color: var(--leiste-leise); display: grid; gap: 4px; padding: 8px 14px 10px;
-               border-top: 1px solid rgb(255 255 255 / .18); }
-.punkt { display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: var(--leise); margin-right: 6px; }
+               border-top: 1px solid var(--linie); }
+.punkt { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--leise); margin-right: 6px; }
 .punkt.an { background: var(--gruen); }
 .leistenkopf { display: flex; align-items: center; justify-content: space-between; }
-.symbolknopf { border: none; background: transparent; color: inherit; width: 24px; height: 24px; padding: 0; border-radius: 2px;
+.symbolknopf { border: none; background: transparent; color: inherit; width: 24px; height: 24px; padding: 0; border-radius: 6px;
                display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; cursor: pointer; }
-.symbolknopf:hover { background: rgb(255 255 255 / .14); }
+.symbolknopf:hover { background: var(--flaeche2); }
 .aufklappen { display: none; }
 .leiste-kante { position: absolute; top: 0; right: -2px; bottom: 0; width: 4px; cursor: col-resize; z-index: 5; touch-action: none; }
-.leiste-kante:hover, .leiste-kante.zieht { background: #fff; opacity: .35; }
+.leiste-kante:hover, .leiste-kante.zieht { background: var(--gruen); opacity: .35; }
 .leiste { position: sticky; }
 .leistenfuss { position: relative; }
 .konto-knopf { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-left: -8px; border: none; border-radius: var(--r1);
-               background: transparent; color: #fff; font-size: 13px; text-align: left; cursor: pointer; }
-.konto-knopf:hover { background: rgb(255 255 255 / .1); }
+               background: transparent; color: var(--tinte); font-size: 13px; text-align: left; cursor: pointer; }
+.konto-knopf:hover { background: var(--flaeche2); }
 .konto-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .symbol { width: 16px; height: 16px; flex: none; }
 .konto-pfeil { display: inline-flex; }
 .konto-pfeil .symbol { width: 14px; height: 14px; }
-.kuerzel { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 2px;
-           background: rgb(255 255 255 / .2); color: #fff; font-size: 11px; font-weight: 600; }
+.kuerzel { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
+           background: var(--akzent, var(--tinte)); color: var(--akzent-text, var(--grund)); font-size: 11px; font-weight: 600; }
 .konto-menue { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); z-index: 40; background: var(--flaeche);
-               border: 1px solid var(--linie); border-radius: 2px; box-shadow: 0 6px 24px rgba(15, 15, 15, .18); padding: 4px; color: var(--tinte); }
+               border: 1px solid var(--linie); border-radius: 6px; box-shadow: 0 6px 24px rgba(15, 15, 15, .18); padding: 4px; color: var(--tinte); }
 .konto-menue-titel { font-size: 11px; color: var(--leise); padding: 6px 10px 2px; }
-.konto-menue-zeile { display: block; padding: 7px 10px; border-radius: 2px; color: var(--tinte); text-decoration: none; font-size: 13px; }
+.konto-menue-zeile { display: block; padding: 7px 10px; border-radius: 6px; color: var(--tinte); text-decoration: none; font-size: 13px; }
 .konto-menue-zeile:hover { background: var(--flaeche2); }
 .dwahl { display: flex; gap: 4px; padding: 4px 10px 8px; flex-wrap: wrap; }
-.dwahl button { padding: 3px 8px; font-size: 12px; border-radius: 2px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); cursor: pointer; }
+.dwahl button { padding: 3px 8px; font-size: 12px; border-radius: 6px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); cursor: pointer; }
 .dwahl button.aktiv { border-color: var(--gruen); color: var(--gruen); }
-.dwahl .farbe { width: 20px; height: 20px; padding: 0; border-radius: 2px; border: 2px solid transparent; }
+.dwahl .farbe { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
 .dwahl .farbe.aktiv { border-color: var(--tinte); }
 @media (min-width: 861px) {
   .leiste-zu .rahmen { grid-template-columns: 34px 1fr; }
@@ -85,7 +89,7 @@ a { color: var(--gruen); }
   .leiste-zu .aufklappen { display: inline-flex; }
 }
 main { padding: 20px 24px 60px; max-width: 1240px; width: 100%; }
-.kopfleiste { display: none; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--leiste); color: #fff; }
+.kopfleiste { display: none; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--leiste); color: var(--tinte); border-bottom: 1px solid var(--linie); }
 .kopfleiste .marke { padding: 0; }
 @media (max-width: 860px) {
   .rahmen { grid-template-columns: 1fr; }
@@ -143,7 +147,7 @@ label.ueber { display: block; font-size: 13px; color: var(--leise); margin: 14px
   .wahl button:nth-child(n+3) { border-top: 1px solid var(--linie); }
   .filter select { width: 100%; }
 }
-.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 9px; border-radius: 2px;
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 9px; border-radius: 6px;
         background: var(--flaeche2); color: var(--leise); white-space: nowrap; }
 .chip.gruen { background: var(--gruen-hell); color: var(--gruen); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -172,13 +176,13 @@ tr:last-child td { border-bottom: 0; }
 .tabelle { overflow-x: auto; }
 
 /* Energiestreifen: woher die Energie kommt */
-.streifen { display: flex; height: 6px; border-radius: 2px; overflow: hidden; background: var(--flaeche2); min-width: 60px; }
+.streifen { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--flaeche2); min-width: 60px; }
 .streifen i { display: block; height: 100%; }
 .streifen .e { background: var(--eiweiss); } .streifen .f { background: var(--fett); }
 .streifen .k { background: var(--kh); } .streifen .b { background: var(--ballast); }
-.streifen.dick { height: 12px; border-radius: 2px; }
+.streifen.dick { height: 12px; border-radius: 3px; }
 .legende { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--leise); margin-top: 8px; }
-.legende i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legende i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .kcal { font-family: var(--anzeige); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kcal small { font-family: var(--schrift); font-weight: 400; font-size: 12px; color: var(--leise); margin-left: 3px; letter-spacing: 0; }
 .grosskcal { font-size: 30px; line-height: 1; }
@@ -186,7 +190,7 @@ tr:last-child td { border-bottom: 0; }
 .werteliste div { padding: 7px 0; border-bottom: 1px solid var(--linie); }
 .werteliste .unter { padding-left: 14px; color: var(--leise); }
 .werteliste .z { text-align: right; }
-.nutri { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 2px; font-weight: 700;
+.nutri { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-weight: 700;
          font-size: 12.5px; color: #fff; flex: none; }
 .nutri.A { background: var(--ns-a); } .nutri.B { background: var(--ns-b); } .nutri.C { background: var(--ns-c); color: #3a2e00; }
 .nutri.D { background: var(--ns-d); } .nutri.E { background: var(--ns-e); }
@@ -294,7 +298,7 @@ ol.schritte li::before { content: counter(s); font-family: var(--anzeige); font-
 .bestand { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--linie); align-items: center; }
 .bestand:first-of-type { border-top: 0; padding-top: 0; }
 .zahlgross { font-family: var(--anzeige); font-size: 26px; font-weight: 650; text-align: right; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.fortschritt { height: 6px; background: var(--flaeche2); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.fortschritt { height: 6px; background: var(--flaeche2); border-radius: 3px; overflow: hidden; margin-top: 10px; }
 .fortschritt i { display: block; height: 100%; background: var(--gruen); transition: width .4s; }
 
 dialog { box-shadow: 0 4px 24px rgb(0 0 0 / .35); border: 1px solid var(--linie); border-radius: var(--r3); background: var(--flaeche); color: var(--tinte);
