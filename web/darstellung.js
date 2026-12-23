@@ -3,7 +3,7 @@
 // Akzent vor dem ersten Bild sitzen. Gemerkt wird im Browser.
 (function () {
   var d = document.documentElement;
-  var GRUND = { hell: "#ffffff", dunkel: "#1b2632" };
+  var GRUND = { hell: "#ffffff", dunkel: "#141414" };
   function lies(k) { try { return localStorage.getItem("darstellung." + k); } catch (e) { return null; } }
   function merke(k, v) { try { localStorage.setItem("darstellung." + k, v); } catch (e) {} }
 
@@ -26,13 +26,21 @@
     if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
     return GRUND[t] ? t : "hell"; // auch für die früheren Töne grau und weiss
   }
+  // Gewählte Farbe oder "". #1b6ec2 und #2383e2 waren früher die Vorgabe, keine Wahl.
+  function akzent() {
+    var a = (lies("akzent") || "").toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(a) && a !== "#1b6ec2" && a !== "#2383e2" ? a : "";
+  }
   function anwenden() {
-    var t = ton(), a = lies("akzent") || "#1b6ec2";
-    if (!/^#[0-9a-fA-F]{6}$/.test(a)) a = "#1b6ec2";
+    var t = ton(), a = akzent();
     d.setAttribute("data-grundton", t);
-    d.style.setProperty("--akzent", a);
-    d.style.setProperty("--akzent-text", kontrast(a, "#ffffff") >= 3 ? "#ffffff" : "#17222e");
-    d.style.setProperty("--akzent-lesbar", lesbar(a, GRUND[t]));
+    // Ohne gewählte Farbe gelten Schwarz und Weiß aus basis.css.
+    ["--akzent", "--akzent-text", "--akzent-lesbar"].forEach(function (n) { d.style.removeProperty(n); });
+    if (a) {
+      d.style.setProperty("--akzent", a);
+      d.style.setProperty("--akzent-text", kontrast(a, "#ffffff") >= 3 ? "#ffffff" : "#000000");
+      d.style.setProperty("--akzent-lesbar", lesbar(a, GRUND[t]));
+    }
     var b = parseInt(lies("breite"), 10);
     if (b >= 200 && b <= 420) d.style.setProperty("--leistenbreite", b + "px");
     d.classList.toggle("leiste-zu", lies("leiste") === "zu");
@@ -40,7 +48,7 @@
   anwenden();
   if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", anwenden);
 
-  var AKZENTE = [["#1b6ec2", "Blau"], ["#2ea043", "Grün"], ["#8250df", "Violett"], ["#bf5b04", "Bernstein"], ["#cf222e", "Rot"], ["#57606a", "Graphit"]];
+  var AKZENTE = [["", "Schwarzweiß"], ["#0969da", "Blau"], ["#2ea043", "Grün"], ["#8250df", "Violett"], ["#bf5b04", "Bernstein"], ["#cf222e", "Rot"], ["#57606a", "Graphit"]];
   var TOENE = [["auto", "Wie System"], ["hell", "Hell"], ["dunkel", "Dunkel"]];
 
   function umschalten() {
@@ -57,14 +65,18 @@
   }
   function zeichne() {
     var m = menue(); if (!m) return;
-    var t = lies("grundton") || "auto", a = (lies("akzent") || "#1b6ec2").toLowerCase();
+    var t = lies("grundton") || "auto", a = akzent();
     var toene = m.querySelector("[data-toene]"), farben = m.querySelector("[data-akzente]");
     if (toene) toene.innerHTML = TOENE.map(function (x) {
       return '<button type="button" data-ton="' + x[0] + '"' + (x[0] === t ? ' class="aktiv"' : "") + ">" + x[1] + "</button>";
     }).join("");
     if (farben) farben.innerHTML = AKZENTE.map(function (x) {
-      return '<button type="button" class="farbe' + (x[0] === a ? " aktiv" : "") + '" data-farbe="' + x[0] + '" title="' + x[1] + '" aria-label="' + x[1] + '" style="background:' + x[0] + '"></button>';
+      return '<button type="button" class="farbe' + (x[0] === a ? " aktiv" : "") + '" data-farbe="' + x[0] + '" title="' + x[1] + '" aria-label="' + x[1] + '"></button>';
     }).join("");
+    // Über das Element gesetzt: style="…" im HTML verbietet die CSP mancher Apps.
+    if (farben) farben.querySelectorAll("[data-farbe]").forEach(function (b) {
+      b.style.background = b.dataset.farbe || "linear-gradient(135deg, #000 50%, #fff 50%)";
+    });
   }
 
   document.addEventListener("keydown", function (e) {
@@ -81,7 +93,7 @@
     var wahl = z.closest("[data-ton],[data-farbe]");
     if (wahl) {
       if (wahl.dataset.ton) merke("grundton", wahl.dataset.ton);
-      if (wahl.dataset.farbe) merke("akzent", wahl.dataset.farbe);
+      if (wahl.dataset.farbe !== undefined) merke("akzent", wahl.dataset.farbe);
       anwenden(); zeichne(); return;
     }
     var k = z.closest("#kontoknopf");
