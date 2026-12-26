@@ -87,7 +87,7 @@ func (p *Planer) Erzeuge(ctx context.Context, auf Auftrag) (*Plan, string, error
 		return nil, "", fmt.Errorf("keine passenden Rezepte im Pool, erst welche anlegen")
 	}
 	if len(moeglich) < len(tage) {
-		return nil, "", fmt.Errorf("nur %d passende Rezepte fuer %d Tage, der Pool ist zu klein",
+		return nil, "", fmt.Errorf("nur %d passende Rezepte für %d Tage, der Pool ist zu klein",
 			len(moeglich), len(tage))
 	}
 
@@ -175,8 +175,8 @@ func (p *Planer) Erzeuge(ctx context.Context, auf Auftrag) (*Plan, string, error
 		plan.Tage = append(plan.Tage, t)
 	}
 	if plan.Begruendung == "" {
-		plan.Begruendung = "Ausgewaehlt nach Abwechslung, Aufwand am Wochentag und dem, was am " +
-			"laengsten nicht auf dem Tisch stand."
+		plan.Begruendung = "Ausgewählt nach Abwechslung, Aufwand am Wochentag und dem, was am " +
+			"längsten nicht auf dem Tisch stand."
 	}
 
 	fertig, err := p.ablage.SchreibePlan(plan)
@@ -447,7 +447,7 @@ func tageDerWoche(auf Auftrag) ([]string, error) {
 		tage = append(tage, montag.AddDate(0, 0, i).Format("2006-01-02"))
 	}
 	if len(tage) == 0 {
-		return nil, fmt.Errorf("keine Tage ausgewaehlt")
+		return nil, fmt.Errorf("keine Tage ausgewählt")
 	}
 	return tage, nil
 }

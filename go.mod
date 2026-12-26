@@ -3,6 +3,12 @@ module foodr
 go 1.27.5
 
 require (
-	github.com/Dschonas04/baukasten v0.8.0
+	github.com/Dschonas04/baukasten v0.14.0
 	github.com/lib/pq v1.12.3
+)
+
+require (
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	rsc.io/qr v0.2.0 // indirect
 )

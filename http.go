@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/Dschonas04/baukasten/sso"
+	bausteine "github.com/Dschonas04/baukasten/web"
 )
 
 type Dienst struct {
@@ -81,6 +82,7 @@ func (d *Dienst) Wege(web http.Handler) http.Handler {
 	m.HandleFunc("GET /api/regeln", d.geschuetzt(d.regeln))
 	m.HandleFunc("PUT /api/regeln", d.geschuetzt(d.regelnSetzen))
 
+	m.Handle("GET /statisch/", bausteine.Statisch(webDateien)) // basis.css und darstellung.js aus dem Baukasten
 	m.Handle("/", web)
 	return protokoll(d.sso.Schutz(m))
 }
@@ -314,7 +316,7 @@ func (d *Dienst) tagTauschen(w http.ResponseWriter, r *http.Request) {
 	}
 	p, err := d.ablage.PlanDerWoche(rumpf.Woche)
 	if err != nil || p == nil {
-		fehler(w, 404, "kein Plan fuer diese Woche")
+		fehler(w, 404, "kein Plan für diese Woche")
 		return
 	}
 	neu, err := d.planer.TauscheTag(nummer(r, "id"), p)

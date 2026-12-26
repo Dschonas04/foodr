@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Aussehen nach dem Designsystem im Baukasten (0.14.0): Farben, Schrift, Abstände, Reiter, Schalter und Dialoge kommen jetzt direkt aus dessen `basis.css`, die eigene Kopie entfällt. Labels sind normaler Text, Zustände zeigt nur ein kleines Quadrat davor. Wochenplan dichter, Formulare höchstens 560 px breit, die SSO-Einstellungen stehen unter „Mehr“ in der Hauptspalte.
+- Küchenansicht im selben Stil: Listen und Kalender mit dünnen Linien statt runder Karten.
 - Aussehen wie Nexora: warmes Hellgrau, helle Seitenleiste, runde Ecken. Schwarz bleibt der Akzent, die Linien-Symbole bleiben. Grauweiß, Reinweiß und Dunkel sind wieder wählbar.
 - SSO: eigene Keks-Namen je App. Apps auf demselben Host überschrieben sich Sitzung und Rückweg, die Anmeldung endete mit „Die Anmeldung ist abgelaufen“. Einmal neu anmelden nötig.
 - Sicherheit: Wird SSO abgeschaltet, gilt keine bestehende SSO-Sitzung mehr.

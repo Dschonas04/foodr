@@ -1,0 +1,238 @@
+/* Foodr: nur was basis.css (Baukasten) nicht hat. Farben, Größen und Abstände kommen von dort. */
+:root { --eiweiss: #4b4841; --fett: #c9973a; --kh: #b9b5ab; --ballast: #7f9c6c;
+        --ns-a: #1e8a4c; --ns-b: #7ab648; --ns-c: #e0b020; --ns-d: #e8822d; --ns-e: #d6452b; }
+:root[data-grundton="dunkel"] { --eiweiss: #e6e5e2; --fett: #cfa04a; --kh: #7d7a72; --ballast: #8fae7b; }
+
+/* Leiste */
+.leistenmenue::before { content: "Bereiche"; font-size: var(--t-s); color: var(--kopf-leise); padding: var(--a1) 10px; }
+.leistenmenue a[aria-current="page"] { background: var(--auswahl); font-weight: 500; }
+.leistenmenue a[aria-current="page"] .symbol { color: inherit; }
+.leistenstand { font-size: var(--t-s); color: var(--kopf-leise); padding: var(--a1) var(--a2); display: grid; gap: 2px; }
+.leistenstand .pille { font-size: inherit; color: inherit; white-space: normal; }
+
+/* Seitenkopf */
+.leiste > div:first-child { margin-right: auto; min-width: 0; }
+.leiste h1 { margin: 0; }
+.unterzeile { color: var(--muted); font-size: var(--t-m); margin: 2px 0 0; max-width: 75ch; }
+.zurueck { display: inline-flex; gap: var(--a1); align-items: center; color: var(--muted); font-size: var(--t-m); margin-bottom: var(--a2); }
+.knopf svg, .zurueck svg { width: 16px; height: 16px; flex: none; }
+.knopf.nursymbol { width: var(--h-steuer); padding: 0; }
+.knopf.nursymbol.leise { color: var(--muted); }
+.knopf.nursymbol.leise:hover { color: var(--text); }
+.knopf[aria-pressed="true"] { background: var(--auswahl); color: var(--text); }
+.wochenkopf { display: flex; gap: var(--a1); }
+
+/* Flächen und Text */
+.karte + .karte, .leiste + .karte + .karte { margin-top: var(--a3); }
+.karte > h2 { margin: 0 0 var(--a2); }
+.karte > h2:not(:first-child) { margin-top: var(--a6); }
+.karte > p:last-child { margin-bottom: 0; }
+.absatz { margin-top: var(--a4); }
+/* Beschriftungen bringen ihren Abstand nach oben selbst mit */
+.feld-reihe { row-gap: 0; }
+.formular { max-width: 594px; }
+.formular .feld-reihe > div > label:first-child { margin-top: var(--a3); }
+.formular .feld-reihe:first-child > div > label:first-child, .formular > label:first-child { margin-top: 0; }
+.naehrfelder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#ssofeld > .stand { margin-bottom: var(--a3); }
+.reihe { display: flex; gap: var(--a2); align-items: center; flex-wrap: wrap; }
+.reihe > input { flex: 1; width: auto; min-width: 180px; }
+.zwischen { display: flex; gap: var(--a3); align-items: flex-start; justify-content: space-between; }
+.zwischen h2 { margin: 0; }
+.labels { display: flex; flex-wrap: wrap; gap: 2px var(--a3); color: var(--muted); }
+.labels .pille { color: inherit; margin: 0; }
+.leiste .labels { margin-top: var(--a1); }
+.stand:empty { display: none; }
+.stand { color: var(--muted); font-size: var(--t-m); margin: 0; }
+.stand.falsch { color: var(--text); }
+.stand.falsch::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--schlecht); margin-right: 6px; }
+.ziffern, .wertzahl { font-variant-numeric: tabular-nums; }
+.leer h2 { margin: 0 0 var(--a1); color: var(--text); }
+.leer p { margin: 0; }
+
+/* Tabellen stehen in Karten: kein zweiter Rahmen */
+.karte table { border: 0; border-radius: 0; background: none; }
+.karte td:first-child, .karte th:first-child { padding-left: 0; }
+.karte td:last-child, .karte th:last-child { padding-right: 0; }
+.karte th { background: none; }
+.zahl-spalte { white-space: nowrap; }
+.angaben td:first-child { width: 30%; color: var(--muted); vertical-align: top; }
+
+/* Auswahl */
+.haken { display: inline-flex; gap: var(--a2); align-items: center; margin: 0; color: var(--text); font-size: var(--t-b); cursor: pointer; }
+.haken input { flex: none; margin: 0; }
+.haken.klein { font-size: var(--t-m); }
+.segment { display: inline-flex; border: 1px solid var(--rand2); border-radius: var(--radius2); background: var(--flaeche); overflow: hidden; }
+.segment button { border: 0; border-radius: 0; background: none; min-height: 30px; padding: 0 var(--a3); font-size: var(--t-m); color: var(--muted); }
+.segment button + button { border-left: 1px solid var(--rand); }
+.segment button:hover { background: var(--hover); }
+.segment button[aria-pressed="true"] { background: var(--auswahl); color: var(--text); }
+.tagwahl { display: flex; gap: var(--a1); flex-wrap: wrap; }
+.tagwahl label { margin: 0; cursor: pointer; position: relative; }
+.tagwahl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tagwahl span { display: grid; place-items: center; min-width: 40px; height: var(--h-steuer); padding: 0 var(--a3); font-size: var(--t-m);
+                border-radius: var(--radius2); border: 1px solid var(--rand2); background: var(--flaeche); color: var(--muted); }
+.tagwahl span:hover { background: var(--hover); }
+.tagwahl input:checked + span { background: var(--auswahl); border-color: var(--akzent); color: var(--text); font-weight: 500; }
+.tagwahl input:focus-visible + span { outline: 2px solid var(--akzent); outline-offset: 2px; }
+
+/* Energiestreifen: woher die Energie kommt */
+.streifen { display: flex; height: 4px; border-radius: 2px; overflow: hidden; background: var(--auswahl); min-width: 60px; }
+.streifen i { display: block; height: 100%; }
+.streifen .e { background: var(--eiweiss); } .streifen .f { background: var(--fett); }
+.streifen .k { background: var(--kh); } .streifen .b { background: var(--ballast); }
+.streifen.dick { height: 10px; }
+.legende { display: flex; gap: 2px var(--a3); flex-wrap: wrap; font-size: var(--t-s); color: var(--muted); margin-top: var(--a2); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 8px; height: 8px; border-radius: 2px; }
+.kcal { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kcal small { font-weight: 400; font-size: var(--t-s); color: var(--muted); margin-left: 3px; }
+.grosskcal { font-size: var(--t-2xl); line-height: 1.2; margin-bottom: var(--a3); }
+.werteliste { display: grid; grid-template-columns: 1fr auto; margin-top: var(--a3); }
+.werteliste div { padding: 6px 0; border-top: 1px solid var(--rand); }
+.werteliste .unter { padding-left: var(--a3); color: var(--muted); }
+.werteliste .z { text-align: right; }
+.nutri::before { content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.nutri.A::before { background: var(--ns-a); } .nutri.B::before { background: var(--ns-b); } .nutri.C::before { background: var(--ns-c); }
+.nutri.D::before { background: var(--ns-d); } .nutri.E::before { background: var(--ns-e); }
+
+/* Woche */
+.planung { margin-bottom: var(--a4); }
+.planung summary { cursor: pointer; list-style: none; display: flex; gap: var(--a2); align-items: center; font-weight: 500; }
+.planung summary::-webkit-details-marker { display: none; }
+.planung summary svg { width: 16px; height: 16px; color: var(--muted); }
+.planung summary svg:last-child { margin-left: auto; transition: transform var(--dauer) var(--kurve); }
+.planung[open] summary svg:last-child { transform: rotate(180deg); }
+.planung .feld-reihe { grid-template-columns: 110px minmax(0, 420px); }
+.liste { background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); overflow: hidden; }
+.tag { display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px auto; gap: var(--a4); padding: 10px var(--a4); border-top: 1px solid var(--rand); align-items: center; }
+.tag:first-child { border-top: 0; }
+.tag.heute { box-shadow: inset 3px 0 var(--akzent); }
+.datum b { display: block; font-size: var(--t-b); font-weight: 600; line-height: 1.3; }
+.datum span { font-size: var(--t-s); color: var(--muted); }
+.gericht a { color: var(--text); font-weight: 600; }
+.gericht .labels { margin-top: 1px; }
+.gekocht .gericht > a { text-decoration: line-through; color: var(--muted); }
+.tagnotiz { font-size: var(--t-m); color: var(--muted); }
+.tagwerte { display: grid; gap: var(--a1); text-align: right; }
+.tagknoepfe { display: flex; gap: 2px; }
+.schnitt { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--a6); align-items: center; }
+.schnitt h2, .schnitt p { margin: 0; }
+.schnitt .grosskcal { margin: 0; }
+
+/* Einkauf */
+.regale { columns: 2 320px; column-gap: var(--a3); margin-top: var(--a3); }
+.regal.karte { break-inside: avoid; margin: 0 0 var(--a3); padding-bottom: var(--a1); }
+.posten { display: flex; gap: var(--a1); align-items: center; min-height: 36px; border-top: 1px solid var(--rand); }
+.posten .was { flex: 1; min-height: 36px; }
+.posten .ziffern { color: var(--muted); }
+.posten.ab .was span { text-decoration: line-through; color: var(--muted); }
+.posten .knopf { opacity: 0; color: var(--muted); }
+.posten:hover .knopf, .posten .knopf:focus-visible { opacity: 1; }
+@media (hover: none) { .posten .knopf { opacity: 1; } }
+
+/* Rezepte */
+.gruppentitel { display: flex; gap: var(--a2); align-items: baseline; }
+.gruppentitel .muted { font-weight: 400; font-size: var(--t-m); }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--a3); }
+a.kachel { display: flex; flex-direction: column; gap: var(--a1); color: var(--text); text-decoration: none; padding: var(--a3) var(--a4); }
+.kacheln .karte.kachel { margin: 0; }
+a.kachel:hover { background: var(--flaeche2); border-color: var(--rand2); }
+.kachel h3 { margin: 0; line-height: 1.35; }
+.kachel .fuss { margin-top: auto; padding-top: var(--a2); display: flex; align-items: center; gap: var(--a3); }
+.kachel .fuss .streifen { flex: 1; }
+.spalten { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--a3); align-items: start; }
+.spalten > * { min-width: 0; }
+.zuordnung { display: flex; gap: 2px var(--a3); align-items: center; flex-wrap: wrap; }
+.zuordnung a { text-decoration: underline; text-decoration-color: var(--rand2); }
+.zutaten td:last-child { width: 32px; padding-block: 2px; }
+ol.schritte { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol.schritte li { counter-increment: s; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--a2); padding: var(--a2) 0; border-top: 1px solid var(--rand); }
+ol.schritte li:first-child { border-top: 0; }
+ol.schritte li::before { content: counter(s); font-weight: 600; color: var(--muted); }
+.vorschau { border-top: 1px solid var(--rand); margin-top: var(--a5); padding-top: var(--a5); }
+.vorschau h2 { margin: 0; }
+
+/* Lebensmittel */
+.suchfeld { position: relative; margin-bottom: var(--a3); }
+.suchfeld input { padding-left: 34px; }
+.suchfeld svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+.filter { align-items: center; margin-bottom: var(--a3); }
+.filter .haken { margin-left: var(--a1); }
+.trefferzahl { color: var(--muted); font-size: var(--t-m); margin-bottom: var(--a2); min-height: 20px; }
+.eintrag { display: grid; grid-template-columns: 36px minmax(0, 1fr) 140px 84px; gap: var(--a4); align-items: center; padding: var(--a2) var(--a4);
+           border-top: 1px solid var(--rand); color: var(--text); }
+.eintrag:first-child { border-top: 0; }
+.eintrag:hover { background: var(--hover); text-decoration: none; }
+.eintrag .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eintrag .labels { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; font-size: var(--t-m); }
+.eintrag > :last-child { text-align: right; }
+.bildchen { width: 36px; height: 36px; border-radius: var(--radius3); background: var(--hover); display: grid; place-items: center; font-weight: 600; color: var(--muted); overflow: hidden; }
+.bildchen img { width: 100%; height: 100%; object-fit: cover; }
+.liste > .leer { border: 0; border-radius: 0; }
+.mehrladen { text-align: center; margin-top: var(--a3); }
+.produktbild { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius2); background: #fff; margin-bottom: var(--a4); }
+.stoffgruppe { border-top: 1px solid var(--rand); }
+.stoffgruppe summary { cursor: pointer; padding: var(--a2) 0; font-weight: 600; }
+.stoffgruppe summary .muted { font-weight: 400; margin-left: var(--a1); }
+.stoffgruppe td { padding-block: 5px; }
+.stoffgruppe table { margin-bottom: var(--a2); }
+.quellangabe { font-size: var(--t-s); color: var(--muted); margin: var(--a3) 0 0; }
+
+/* Mehr */
+.bestand { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--a4); padding: 10px 0; border-top: 1px solid var(--rand); align-items: center; }
+.bestand p { margin: 0; }
+.bestand .ziffern { font-size: var(--t-l); font-weight: 600; }
+#importfeld { border-top: 1px solid var(--rand); padding-top: var(--a3); }
+#importfeld .zwischen { align-items: center; flex-wrap: wrap; }
+.vorratsliste { display: flex; flex-wrap: wrap; gap: 0 var(--a4); margin: 0 0 var(--a3); }
+.vorratsliste span { display: inline-flex; align-items: center; gap: 2px; }
+.vorratsliste .knopf { min-height: 24px; width: 24px; }
+.fortschritt { height: 4px; background: var(--auswahl); border-radius: 2px; overflow: hidden; margin-top: var(--a2); }
+.fortschritt i { display: block; height: 100%; background: var(--akzent); transition: width .4s; }
+
+/* Dialog */
+dialog.dialog .haken { margin-top: var(--a3); }
+dialog.dialog { width: min(600px, calc(100vw - 24px)); }
+.wahlliste { max-height: 46vh; overflow: auto; margin-top: var(--a3); border: 1px solid var(--rand); border-radius: var(--radius2); }
+.wahlliste button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--a3); width: 100%; text-align: left; border: 0; border-radius: 0; white-space: normal;
+                    border-top: 1px solid var(--rand); background: none; font-weight: 400; padding: var(--a2) var(--a3); }
+.wahlliste button:first-child { border-top: 0; }
+.wahlliste button:hover { background: var(--hover); }
+.wahlliste button:focus-visible { outline-offset: -2px; }
+.wahlliste .leer { border: 0; background: none; margin: 0; }
+.anmelden { max-width: 380px; margin: 12vh auto 0; padding: var(--a6); }
+
+@media (max-width: 960px) { .spalten { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  /* Am Telefon liegt das Menü unten, immer sichtbar */
+  .seitenleiste { display: block; inset: auto 0 0 0; width: auto; box-shadow: none; background: var(--flaeche);
+                  border-right: 0; border-top: 1px solid var(--rand); padding-bottom: env(safe-area-inset-bottom); }
+  .leistenkopf, .leistenfuss, .leistenmenue::before { display: none; }
+  .leistenmenue { flex-direction: row; gap: 0; padding: var(--a1); overflow: visible; }
+  .leistenmenue a { flex: 1 1 0; display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: var(--t-xs); color: var(--muted); }
+  .leistenmenue a[aria-current="page"] { background: none; color: var(--text); }
+  .leistenmenue .symbol { margin: 0; width: 20px; height: 20px; }
+  main { padding-bottom: 96px; }
+  .tag { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 6px var(--a3); padding: var(--a3); }
+  .tag .gericht { grid-column: 2 / -1; }
+  .tagwerte { grid-column: 2; text-align: left; }
+  .tagknoepfe { grid-column: 3; }
+  .schnitt { grid-template-columns: 1fr auto; gap: var(--a3); }
+  .schnitt > :last-child { grid-column: 1 / -1; }
+  .planung .feld-reihe { grid-template-columns: minmax(0, 1fr); }
+  .segment { width: 100%; }
+  .filter > .segment { flex: 1 1 100%; }
+  .segment button { flex: 1 1 auto; padding: 0 var(--a1); font-size: var(--t-s); }
+  .filter .haken { flex-basis: 100%; margin: 0; }
+  .eintrag { grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--a3); padding: var(--a2) var(--a3); }
+  .eintrag .streifenzelle { display: none; }
+  .karte table { display: table; }
+  table.zutaten, .zutaten tbody { display: block; }
+  .zutaten thead { display: none; }
+  .zutaten tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0 var(--a2); padding: 6px 0; border-top: 1px solid var(--rand); align-items: center; }
+  .zutaten tr:first-child { border-top: 0; }
+  .zutaten td { border: 0; padding: 0; }
+  .zutaten td:nth-child(3) { grid-column: 1 / -1; order: 5; font-size: var(--t-m); }
+  .zutaten td:nth-child(4) { order: 3; } .zutaten td:nth-child(5) { order: 4; }
+}
