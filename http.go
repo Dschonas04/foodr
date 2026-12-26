@@ -32,7 +32,7 @@ func (d *Dienst) Wege(web http.Handler) http.Handler {
 
 	m.HandleFunc("GET /api/status", d.status)
 	m.HandleFunc("POST /api/anmelden", d.anmelden)
-	d.sso.Wege(m, d.geschuetzt)
+	d.sso.Wege(m, d.nurVerwalter)
 
 	m.HandleFunc("GET /api/rezepte", d.geschuetzt(d.rezepte))
 	m.HandleFunc("POST /api/rezepte", d.geschuetzt(d.rezeptSpeichern))
@@ -109,6 +109,30 @@ func (d *Dienst) geschuetzt(h http.HandlerFunc) http.HandlerFunc {
 		}
 		fehler(w, http.StatusUnauthorized, "anmelden")
 	}
+}
+
+// nurVerwalter schützt die SSO-Einstellung: Verwalter und wer das Kennwort der
+// App kennt. Ein gewöhnlicher SSO-Nutzer reicht nicht, sonst
+// könnte er den Anmeldedienst austauschen oder fremde Konten ändern.
+func (d *Dienst) nurVerwalter(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case d.kennwort != "" && d.kenntKennwort(r), d.sso.DarfVerwalten(r):
+			h(w, r)
+		case d.kennwort == "" && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
+			h(w, r)
+		default:
+			fehler(w, http.StatusForbidden, "nur für Verwalter")
+		}
+	}
+}
+
+func (d *Dienst) kenntKennwort(r *http.Request) bool {
+	if gleich(r.Header.Get("X-Foodr"), d.kennwort) {
+		return true
+	}
+	k, err := r.Cookie("foodr")
+	return err == nil && gleich(k.Value, d.merkmal())
 }
 
 // Skripte schicken das Kennwort in X-Foodr, der Browser einen Keks mit einem

@@ -127,7 +127,7 @@ func plantVonSelbst(ablage *Ablage, planer *Planer) {
 		if _, meldung, err := planer.Erzeuge(ctx, auf); err != nil {
 			log.Printf("Wochenplan von selbst: %v", err)
 		} else {
-			log.Printf("Wochenplan fuer %s von selbst erzeugt. %s", woche, meldung)
+			log.Printf("Wochenplan für %s von selbst erzeugt. %s", woche, meldung)
 		}
 		abbruch()
 	}
