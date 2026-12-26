@@ -119,7 +119,7 @@ func (d *Dienst) nurVerwalter(h http.HandlerFunc) http.HandlerFunc {
 		switch {
 		case d.kennwort != "" && d.kenntKennwort(r), d.sso.DarfVerwalten(r):
 			h(w, r)
-		case d.kennwort == "" && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
+		case d.kennwort == "" && !d.sso.Notaus() && !d.sso.Geschuetzt() && d.sso.EinrichtungErlaubt(w, r):
 			h(w, r)
 		default:
 			fehler(w, http.StatusForbidden, "nur für Verwalter")
